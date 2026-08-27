@@ -76,8 +76,9 @@
   .grade{font-size:96px;font-weight:800;line-height:.95;text-align:center}
   .grade:empty{display:none}
   .novotes{color:var(--dim);font-size:19px}
-  .score{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+  .score{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px}
   .score small{font-size:16px;color:var(--dim);font-weight:400}
+  .score small b{font-weight:700}
   .meta{color:var(--dim);font-size:14px}
   .bars{margin-top:18px;display:grid;gap:7px}
   .bar{display:grid;grid-template-columns:28px 1fr 90px;align-items:center;gap:12px;font-size:14px}
@@ -124,15 +125,15 @@
 
 <div class="wrap">
 
-  <p class="lede">Counts S, A, B, C and D votes straight out of your Twitch chat and gives you
-    one number for the tier list.</p>
+  <p class="lede">Counts S, A, B, C and D votes straight out of your Twitch chat and settles
+    on the one letter the room lands on.</p>
 
   <!-- CONNECTION -->
   <section class="card full" id="connCard">
     <h2>Twitch channel</h2>
     <div class="row">
       <span class="at">twitch.tv/</span>
-      <input type="text" id="channel" placeholder="yourchannel" autocomplete="off" spellcheck="false">
+      <input type="text" id="channel" placeholder="channel" autocomplete="off" spellcheck="false">
       <button class="primary" id="connBtn">Connect</button>
       <span class="status" id="connStatus"><span class="dot"></span>offline</span>
     </div>
@@ -174,12 +175,8 @@
       <div class="grade" id="grade"></div>
       <div id="noVotes" class="novotes">No votes yet</div>
       <div id="scoreBlock">
-        <div class="score"><span id="rounded">-</span> <small>/ 5 &middot; the community's rank</small></div>
-        <div class="meta" style="margin-top:6px">
-          the actual average is <b id="avg" style="color:var(--text)">0.00</b>
-          <span id="roundNote"></span>
-        </div>
-        <div class="meta"><span id="total">0</span> voters &middot; range <span id="range">&ndash;</span></div>
+        <div class="score"><span id="avg">0.00</span> <small>average, rounds to <b id="rounded">-</b></small></div>
+        <div class="meta"><span id="total">0</span> voters &middot; range <span id="range">-</span></div>
       </div>
     </div>
     <div class="bars" id="bars"></div>
@@ -271,13 +268,10 @@
     $("scoreBlock").style.display  = t.n ? "" : "none";
     $("grade").textContent = t.n ? g : "";
     $("grade").style.color = gradeColor(g);
-    $("rounded").textContent  = t.n ? tierScore(t.avg).toFixed(1) : "-";
-    $("rounded").style.color  = t.n ? gradeColor(g) : "var(--dim)";
-    $("avg").textContent      = t.avg.toFixed(2);
-    $("roundNote").innerHTML  = t.n
-      ? ", which rounds to <b style='color:"+gradeColor(g)+"'>"+tierScore(t.avg)+" ("+g+")</b>"
-      : "";
-    $("total").textContent = t.n;
+    $("rounded").textContent = t.n ? tierScore(t.avg) + " (" + g + ")" : "-";
+    $("rounded").style.color = gradeColor(g);
+    $("avg").textContent     = t.avg.toFixed(2);
+    $("total").textContent   = t.n;
     $("range").textContent = t.n ? (t.hi === t.lo ? t.hi : t.hi + " to " + t.lo) : "-";
 
     var html = "";
@@ -322,7 +316,7 @@
     var h = '<div class="tablewrap"><table>'
           + '<colgroup><col style="width:38px"><col><col style="width:66px"><col style="width:74px">'
           + '<col style="width:92px"><col style="width:74px"><col style="width:150px"><col style="width:46px"></colgroup>'
-          + '<tr><th>#</th><th>Round</th><th class="mid">Rank</th><th class="num">Score</th>'
+          + '<tr><th>#</th><th>Round</th><th class="mid">Rank</th><th class="num">Rounded</th>'
           + '<th class="num">Average</th><th class="num">Voters</th>'
           + '<th class="mid">S / A / B / C / D</th><th></th></tr>';
     for(var i=0;i<history.length;i++){
@@ -331,7 +325,7 @@
       h += '<tr><td class="meta">'+(history.length-i)+'</td>'
         +  '<td class="name" title="'+esc(r.name||"")+'">'+esc(r.name||"(unnamed)")+'</td>'
         +  '<td class="rank" style="color:'+gradeColor(rg)+'">'+rg+'</td>'
-        +  '<td class="num" style="font-weight:700">'+tierScore(r.avg).toFixed(1)+'</td>'
+        +  '<td class="num" style="font-weight:700">'+tierScore(r.avg)+'</td>'
         +  '<td class="num meta">'+r.avg.toFixed(2)+'</td><td class="num">'+r.n+'</td>'
         +  '<td class="mid spread">'+LETTERS.map(function(L){ return r.counts[L]; }).join(" / ")+'</td>'
         +  '<td class="mid"><button class="danger" data-del="'+i+'" style="padding:2px 9px;font-size:13px">&times;</button></td></tr>';
@@ -490,11 +484,11 @@
 
   $("csvBtn").onclick = function(){
     if(!history.length){ alert("Nothing to export yet."); return; }
-    var rows = [["#","round","rank","score","exact_average","voters","S","A","B","C","D"]];
+    var rows = [["#","round","rank","rounded","average","voters","S","A","B","C","D"]];
     for(var i=history.length-1, n=1; i>=0; i--, n++){
       var r = history[i];
       rows.push([n, '"'+String(r.name||"").replace(/"/g,'""')+'"', grade(r.avg,r.n),
-                 tierScore(r.avg).toFixed(1), r.avg.toFixed(2), r.n,
+                 tierScore(r.avg), r.avg.toFixed(2), r.n,
                  r.counts.S, r.counts.A, r.counts.B, r.counts.C, r.counts.D]);
     }
     var blob = new Blob([rows.map(function(r){ return r.join(","); }).join("\n")], {type:"text/csv"});

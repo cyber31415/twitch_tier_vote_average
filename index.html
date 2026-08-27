@@ -8,7 +8,8 @@
   :root{
     --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
     --text:#e8eaf0; --dim:#9aa3b2; --accent:#9147ff; --good:#3ddc97; --warn:#ff6b6b;
-    --s:#ff5c8a; --a:#ff9f43; --b:#ffd93d; --c:#4dabf7; --d:#868e96;
+    --off:#868e96;
+    --s:#ff7f7f; --a:#ffbf7f; --b:#ffdf7f; --c:#ffff7f; --d:#bfff7f;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
@@ -27,7 +28,7 @@
   button.danger:hover{background:#5a2130;border-color:#7a2b3f}
   .status{font-size:13px;color:var(--dim);white-space:nowrap}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
-       background:var(--d);margin-right:7px;vertical-align:middle}
+       background:var(--off);margin-right:7px;vertical-align:middle}
   .dot.on{background:var(--good);box-shadow:0 0 8px var(--good)}
   .dot.live{background:var(--warn);box-shadow:0 0 8px var(--warn);animation:pulse 1.4s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -56,8 +57,8 @@
   .howrow{display:flex;gap:34px;align-items:center;flex-wrap:wrap}
   .howline{font-size:15px;color:var(--dim);margin-bottom:12px}
   .tiles{display:flex;gap:10px}
-  .tile{width:58px;height:58px;border-radius:12px;display:grid;place-items:center;
-        font-size:28px;font-weight:800;background:var(--panel2);border:2px solid}
+  .tile{width:58px;height:58px;border-radius:10px;display:grid;place-items:center;
+        font-size:28px;font-weight:800;color:#1c1c1c}
   .howside{font-size:15px;line-height:1.55;max-width:42ch}
   .howside p{margin:0 0 6px}
   code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
@@ -461,7 +462,7 @@
   });
 
   $("tiles").innerHTML = LETTERS.map(function(L){
-    return '<div class="tile" style="color:'+COLOR[L]+';border-color:'+COLOR[L]+'">'+L+'</div>';
+    return '<div class="tile" style="background:'+COLOR[L]+'">'+L+'</div>';
   }).join("");
 
   $("voteBtn").onclick  = function(){ setVoting(!votingOpen); };
